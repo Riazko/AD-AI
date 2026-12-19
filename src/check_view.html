@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка модели · Filament Challenge</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f2f6f8;color:#102b42;font:16px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main {width:min(1080px,94%);margin:24px auto}
+header,.controls,.slider,.caption {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer,.muted {color:#4a6375;font-size:14px}
+header b {color:#006957;letter-spacing:.08em}
+h1,h2,p,figure {margin:0}
+h1 {font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;margin-top:6px}
+h2 {font-size:20px}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 8px}
+.stats div,section,details {border:1px solid #d8e2e9;background:white;border-radius:14px;padding:16px 20px}
+.stats div:first-child {background:#075f57;color:white;border-color:#075f57}
+.stats strong {display:block;font-size:28px;line-height:1.25}
+section,details {margin-top:18px}
+.controls {margin-bottom:12px}
+button {border:1px solid #b3cad0;border-radius:8px;background:white;font:inherit;color:#15485b;cursor:pointer;padding:6px 12px}
+button[aria-pressed=true] {color:white;background:#12334a;border-color:#12334a}
+button:hover {box-shadow:0 0 0 2px #87c8bc}
+.slider {display:grid;grid-template-columns:100px 1fr auto auto;gap:12px}
+input {accent-color:#007769;cursor:pointer;width:100%;min-width:50px;margin:0}
+.caption {min-height:36px;margin:6px 0}
+.caption b {color:#006957}
+.legend {display:inline-flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.legend span:before {content:"";display:inline-block;vertical-align:middle;width:11px;height:11px;margin-right:6px;border-radius:3px;background:var(--color);border:1px solid #24334222}
+[hidden] {display:none!important}
+.pair {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figcaption {font-weight:600;font-size:14px;margin-bottom:6px}
+.frame {position:relative;aspect-ratio:1;background:#0a1728;border-radius:8px;overflow:hidden}
+img {width:100%;height:100%;display:block}
+#layer {position:absolute;inset:0;image-rendering:pixelated}
+section p,details p {margin-top:12px}
+details {overflow:auto}
+summary {font-weight:600;cursor:pointer}
+table {border-collapse:collapse;width:100%;font-size:15px;text-align:right;margin:12px 0}
+th,td {padding:8px;border-bottom:1px solid #dae4eb}
+th:first-child {text-align:left}
+tbody tr:hover {background:#e4f8f4}
+footer {margin:20px 0}
+a {color:#056961}
+@media(max-width:650px) {
+  .stats {grid-template-columns:1fr 1fr}
+  .pair {grid-template-columns:1fr}
+  section,details,.stats div {padding:12px}
+}
+</style>
+<main>
+  <header><b>FILAMENT CHALLENGE &nbsp; / &nbsp; ТРЕК A</b><span>$date · $seconds с · CPU</span></header>
+  <h1>Проверка пройдена</h1>
+  <p>Пройдено тестов — $tests. На всех 570 кадрах модель воспроизвела прежние маски пиксель в пиксель.</p>
+  <div class="stats">
+    <div>Средний Dice<strong>$dice</strong></div>
+    <div>Пересечение / объединение<strong>$iou</strong></div>
+    <div>Точность (Precision)<strong>$precision</strong></div>
+    <div>Полнота (Recall)<strong>$recall</strong></div>
+  </div>
+  <p class="muted">Метрики рассчитаны по 18 отложенным синтетическим записям по 30 кадров. Чем ближе Dice к 1, тем лучше совпадают выделенные нити с эталоном.</p>
+  <section>
+    <div class="controls">
+      <h2>Сравни кадры</h2>
+      <div>
+        <button id="real" aria-pressed="true">Реальная съёмка</button>
+        <button id="synth" aria-pressed="false">Синтетика · $example</button>
+      </div>
+    </div>
+    <div class="slider">
+      <label for="frame">Кадр <b id="number"></b></label>
+      <input type="range" min="0" max="29" value="0" id="frame">
+      <button aria-label="Предыдущий кадр" id="prev">←</button>
+      <button aria-label="Следующий кадр" id="next">→</button>
+    </div>
+    <div class="caption">
+      <b id="detail"></b>
+      <div class="legend">
+        <span style="--color:#4bebc9" id="key">Контур модели</span>
+        <span style="--color:#ff8f45" id="extra" hidden>Лишнее выделение</span>
+        <span style="--color:#bf9dff" id="miss" hidden>Пропуск</span>
+      </div>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Исходный кадр</figcaption>
+        <div class="frame"><img id="source" alt="Изображение до выделения нитей"></div></figure>
+      <figure><figcaption id="label">Контуры нейросети</figcaption>
+        <div class="frame"><img id="background" alt=""><img id="layer" alt="Результат сегментации"></div></figure>
+    </div>
+    <p id="hintReal">Проверь, следуют ли бирюзовые контуры за светлыми нитями. На этих 30 кадрах нет эталонной разметки, поэтому оценка только визуальная.</p>
+    <p id="hintSynth" hidden>У $example самый низкий Dice среди 18 записей. На кадре 7 внизу справа видна короткая нить, которую модель пропустила. <a href="../analysis/holdout/short.png">Посмотреть фрагмент крупнее</a></p>
+    <p class="muted">Кадры пронумерованы от 0 до 29. Для просмотра усилен контраст. Метрики рассчитаны по полным маскам TIFF.</p>
+    <noscript>Для просмотра кадров открой файл в браузере с включённым JavaScript.</noscript>
+  </section>
+  <details>
+    <summary>Метрики по каждой из 18 записей</summary>
+    <p>Сначала считаем метрики по всем пикселям каждой записи, затем усредняем значения по записям. Точность показывает, какая доля выделенных пикселей действительно относится к нитям. Полнота показывает, какую долю пикселей нитей удалось найти.</p>
+    <table>
+      <thead><tr><th>Запись</th><th>Dice</th><th>IoU</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody>$rows</tbody>
+    </table>
+    <p>Проверены контрольные суммы файлов, разделение данных, выходные маски и совпадение метрик с результатами этапа 5. Повторный запуск на тех же данных проверяет воспроизводимость. Оценка организаторов на скрытых данных пока неизвестна.</p>
+  </details>
+  <footer>
+    Синтетика · I. Starodubtsev, M. Abrosimova · filament-synth 0.1 · doi.org/10.5281/zenodo.24190760 · CC BY 4.0<br>
+    Микроскопия · I. Starodubtsev и соавт. · doi.org/10.5281/zenodo.21991618 · CC BY 4.0
+  </footer>
+</main>
+<script id="images" type="application/json">$previews</script>
+<script>
+const data = JSON.parse(document.getElementById('images').textContent);
+const get = id => document.getElementById(id);
+const slider = get('frame');
+let mode = 'real';
+function draw() {
+  const index = Number(slider.value);
+  const [gray, layer, text] = data[mode][index];
+  get('number').textContent = index + ' / 29';
+  get('detail').textContent = text;
+  get('source').src = 'data:image/jpeg;base64,' + gray;
+  get('background').src = get('source').src;
+  get('layer').src = 'data:image/png;base64,' + layer;
+}
+function choose(name) {
+  mode = name;
+  const real = name === 'real';
+  get('real').setAttribute('aria-pressed', String(real));
+  get('synth').setAttribute('aria-pressed', String(!real));
+  get('label').textContent = real ? 'Контуры нейросети' : 'Сравнение с эталоном';
+  get('key').textContent = real ? 'Контур модели' : 'Совпадение';
+  get('extra').hidden = get('miss').hidden = get('hintSynth').hidden = real;
+  get('background').hidden = get('hintReal').hidden = !real;
+  slider.value = real ? 0 : 7;
+  draw();
+}
+get('real').onclick = () => choose('real');
+get('synth').onclick = () => choose('synth');
+get('prev').onclick = () => {slider.stepDown(); draw()};
+get('next').onclick = () => {slider.stepUp(); draw()};
+slider.oninput = draw;
+choose('real');
+</script>
+</html>

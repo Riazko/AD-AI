@@ -1,0 +1,24 @@
+{
+  "criterion": "mean sequence Dice on 54 development records",
+  "selected": "ml_p0.5_a32",
+  "variants": {
+    "ml": "ml_p0.5_a32",
+    "a2": "a2_s1_b6_t0.7",
+    "a1": "a1",
+    "a0": "a0"
+  },
+  "sha256": {
+    "src/predict.py": "81abbabdc6c0fe0dfa8fee85df939622b742291686581fc1f1b17cc2aa47c99e",
+    "src/pixel_model.py": "fe358e079bd0ba752ac8f63ef2bcabd18a47bcfa2816829a0a81146f60a1f517",
+    "src/metrics.py": "f695dac99a22c4c366cc2b2bdad22b87b8d891a044180379bc711fa10190d718",
+    "requirements.txt": "d3fcdf861faaab152a7617011c2ff8c9422b55e9d986380208ecf55b036d9083",
+    "configs/split.csv": "a8ea702b11decbad108f9eb947218f470a9ad9657e1b68cfcaba4844416c8f3e",
+    "configs/search.json": "4f75a49c0d9dcedd67a3e70747614efb810f593709685c801c115bfe39bdcdeb",
+    "configs/selected.json": "ea6abc7ee081d7872bd84429363d5ea60cf54ae41c5408d53b36f2264fefcb98",
+    "configs/a0.json": "db69cbc4edb4ae26862c22e8e815f74c4abd068ea0eeffc49bc8f431730b7962",
+    "configs/a1.json": "0089b09620e33b490d971acde656229e42562eb9afe04d4ba4cf4a22aa469986",
+    "configs/a2.json": "a4faa3bfb81a37a44cb9452f91b99d0a69630aea5864c41f77f74961080812c4",
+    "configs/ml.json": "ea6abc7ee081d7872bd84429363d5ea60cf54ae41c5408d53b36f2264fefcb98",
+    "weights/filament_mlp.npz": "abb295a09214906e7c6f94b4624f1df2b51f54d2e92de70de72c6a387d31c53e"
+  }
+}

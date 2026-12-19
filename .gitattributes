@@ -1,0 +1,7 @@
+# Keep the exact bytes used by the model and dataset checksum manifests.
+* -text
+*.png binary
+*.tif binary
+*.npz binary
+*.zip binary
+check/report.html -diff

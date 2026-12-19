@@ -1,0 +1,23 @@
+{
+  "seed": 2026,
+  "classical": {
+    "sigma": [1.0, 1.5],
+    "background_sigma": [8.0, 12.0, 16.0],
+    "threshold_scale": [0.8, 0.9, 1.0],
+    "min_area": 40,
+    "min_span": 10
+  },
+  "refinement": {
+    "sigma": [1.0],
+    "background_sigma": [6.0, 8.0],
+    "threshold_scale": [0.7, 0.75, 0.8, 0.85]
+  },
+  "ml": {
+    "training_frames": [0, 6, 12, 17, 23, 29],
+    "pixels_per_frame": 1200,
+    "hidden": [24, 12],
+    "epochs": 18,
+    "thresholds": [0.3, 0.4, 0.5, 0.6],
+    "min_areas": [0, 32]
+  }
+}

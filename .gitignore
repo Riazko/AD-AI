@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.mplconfig/
+data/
+predictions/
+check/
+*.part
+.pytest_cache/

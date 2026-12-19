@@ -1,0 +1,8 @@
+{
+  "method": "a2",
+  "sigma": 1.0,
+  "background_sigma": 6.0,
+  "threshold_scale": 0.7,
+  "min_area": 40,
+  "min_span": 10
+}

@@ -1,0 +1,6 @@
+{
+  "method": "ml",
+  "threshold": 0.5,
+  "min_area": 32,
+  "weights": "../weights/filament_mlp.npz"
+}
